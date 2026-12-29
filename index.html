@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>MIQLA — Video Clipper</title>
+<style>
+:root{color-scheme:dark;--bg:#090e1b;--panel:#111a2d;--line:#26334d;--muted:#9aa9c2;--txt:#edf3ff;--cyan:#55d6ff;--violet:#8b7bff;--good:#48d597;--bad:#ff7187}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#18254a 0,transparent 40%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+header{max-width:1080px;margin:auto;padding:28px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-weight:900;letter-spacing:2px;font-size:22px}.logo span{color:var(--cyan)}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:99px}
+main{max-width:1080px;margin:0 auto;padding:18px 20px 50px}.hero{padding:25px 0 18px}.hero h1{font-size:clamp(27px,5vw,44px);margin:0 0 9px;line-height:1.2}.hero h1 em{font-style:normal;color:var(--cyan)}.hero p{color:var(--muted);margin:0;line-height:1.8}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:20px}.card{background:linear-gradient(145deg,#141e33,#0f1729);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 50px #0003}
+h2{font-size:17px;margin:0 0 15px}.drop{border:1.5px dashed #405474;border-radius:15px;padding:28px 15px;text-align:center;background:#0b1425;cursor:pointer}.drop:hover{border-color:var(--cyan)}.drop strong{display:block;margin:8px 0}.drop small{color:var(--muted)}input[type=file]{display:none}
+label{display:block;font-size:13px;color:#b9c7dc;margin:14px 0 7px}input[type=text],input[type=number]{width:100%;background:#091222;border:1px solid #30405c;border-radius:10px;color:var(--txt);padding:11px;outline:none}input:focus{border-color:var(--cyan)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(100deg,#42c7ee,#8b7bff);color:#07101d;font-weight:800;cursor:pointer;width:100%;margin-top:16px}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#1c2a43;color:var(--txt);border:1px solid #344766}.status{font-size:13px;color:var(--muted);margin-top:13px;min-height:22px}.progress{height:6px;background:#202d43;border-radius:8px;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .2s}
+.preview{width:100%;max-height:290px;background:#05080e;border-radius:12px;margin-top:14px;display:none}.cliplist{display:grid;gap:10px}.clip{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.clip small{color:var(--muted)}.clip a{color:var(--cyan);text-decoration:none;font-size:13px;font-weight:700}.note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px}.warn{color:#ffd28a}.pill{display:inline-block;background:#132d36;color:#81e5c2;padding:4px 8px;border-radius:7px;font-size:11px}
+footer{text-align:center;color:#687995;font-size:12px;padding:24px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}header{padding-top:18px}.card{padding:16px}.hero{padding-top:15px}}
+</style>
+</head>
+<body>
+<header><div class="logo">MIQ<span>LA</span> <span style="color:#71829e">/ WEB</span></div><div class="tag">PERSONAL VIDEO WORKSPACE</div></header>
+<main>
+<section class="hero"><h1>حوّل الفيديو إلى <em>مقاطع قصيرة</em></h1><p>قصّ الفيديو من المتصفح مباشرة. المعالجة كتتم على جهازك، والملف ما كيتبعتش لخادم خارجي.</p></section>
+<div class="layout">
+<section class="card">
+<h2>01 — اختار الفيديو</h2>
+<label class="drop" for="file"><div style="font-size:30px">⬆</div><strong id="fileTitle">اضغط هنا لاختيار فيديو</strong><small>MP4 / MOV / WEBM — المعالجة محلية داخل المتصفح</small></label>
+<input id="file" type="file" accept="video/*">
+<video id="preview" class="preview" controls playsinline></video>
+<div class="row">
+<div><label for="start">بداية المقطع (ثانية)</label><input id="start" type="number" min="0" step=".1" value="0"></div>
+<div><label for="end">نهاية المقطع (ثانية)</label><input id="end" type="number" min=".1" step=".1" value="30"></div>
+</div>
+<label for="caption">عنوان اختياري للمقطع</label><input id="caption" type="text" maxlength="80" placeholder="مثلاً: معلومة غادي تفاجئك">
+<button id="make" class="btn" disabled>إنشاء المقطع</button>
+<div class="progress"><i id="bar"></i></div><div id="status" class="status">اختار فيديو باش نبداو.</div>
+<p class="note warn">ملاحظة: هاد النسخة كتقصّ الفيديوهات اللي كتختار من جهازك. جلب فيديوهات YouTube تلقائياً وتحليلها بالذكاء الاصطناعي مازال ما مفعّلاش، حيث كيحتاج خدمة خلفية واستضافة مناسبة.</p>
+</section>
+<section class="card">
+<h2>02 — المقاطع الجاهزة</h2>
+<div id="clips" class="cliplist"><div class="note">المقاطع اللي غادي تنشئ غادي يبانوا هنا مع رابط التحميل.</div></div>
+<button id="clear" class="btn secondary" type="button">مسح لائحة النتائج</button>
+<p class="note"><span class="pill">خصوصية</span> الفيديو كيبقى داخل المتصفح أثناء المعالجة. تأكد من امتلاكك حق استعمال الفيديو قبل نشر المقاطع.</p>
+</section>
+</div>
+</main>
+<footer>MIQLA WEB · Personal build · Local browser processing</footer>
+<script type="module">
+const $=id=>document.getElementById(id);
+let sourceFile=null,ffmpeg=null,loaded=false,objectUrl=null,clipNo=0;
+const setStatus=(s,p)=>{$('status').textContent=s;if(p!==undefined)$('bar').style.width=Math.max(0,Math.min(100,p))+'%'};
+$('file').addEventListener('change',e=>{
+  sourceFile=e.target.files?.[0]||null;
+  if(!sourceFile)return;
+  $('fileTitle').textContent=sourceFile.name;
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=URL.createObjectURL(sourceFile);
+  $('preview').src=objectUrl;$('preview').style.display='block';
+  $('make').disabled=false;setStatus('الفيديو واجد للمعالجة.',0);
+});
+$('make').addEventListener('click',async()=>{
+  if(!sourceFile)return;
+  const start=Number($('start').value),end=Number($('end').value);
+  if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start){setStatus('راجع وقت البداية والنهاية.');return;}
+  $('make').disabled=true;
+  try{
+    setStatus('كنحمّل محرك معالجة الفيديو لأول مرة…',5);
+    if(!ffmpeg){
+      const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js');
+      const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js');
+      ffmpeg=new FFmpeg();
+      ffmpeg.on('progress',({progress})=>setStatus('جاري إنشاء المقطع…',10+Math.round(progress*85)));
+      const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+      await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+    }
+    loaded=true;
+    const ext=(sourceFile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
+    const input='input.'+ext,output='miqla-clip-'+(clipNo+1)+'.mp4';
+    await ffmpeg.writeFile(input,new Uint8Array(await sourceFile.arrayBuffer()));
+    const duration=(end-start).toFixed(2);
+    await ffmpeg.exec(['-ss',String(start),'-i',input,'-t',duration,'-map','0:v:0?','-map','0:a:0?','-c:v','libx264','-preset','ultrafast','-crf','23','-c:a','aac','-movflags','+faststart',output]);
+    const data=await ffmpeg.readFile(output);
+    const blob=new Blob([data.buffer],{type:'video/mp4'});
+    const url=URL.createObjectURL(blob);
+    clipNo++;
+    const item=document.createElement('div');item.className='clip';
+    const info=document.createElement('div');const title=document.createElement('strong');
+    title.textContent=$('caption').value.trim()||'Clip '+clipNo;
+    const sub=document.createElement('small');sub.textContent=`${start}s — ${end}s · MP4`;
+    info.append(title,document.createElement('br'),sub);
+    const a=document.createElement('a');a.href=url;a.download=output;a.textContent='تحميل';
+    item.append(info,a);$('clips').prepend(item);
+    setStatus('تم إنشاء المقطع بنجاح.',100);
+    await ffmpeg.deleteFile(input);await ffmpeg.deleteFile(output);
+  }catch(err){console.error(err);setStatus('ما قدرناش نكملو المعالجة. جرّب ملف MP4 أصغر أو متصفح Chrome محدّث.');}
+  finally{$('make').disabled=false;}
+});
+$('clear').addEventListener('click',()=>{$('clips').innerHTML='<div class="note">المقاطع اللي غادي تنشئ غادي يبانوا هنا مع رابط التحميل.</div>';clipNo=0;});
+</script>
+</body></html>
